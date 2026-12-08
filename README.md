@@ -1,32 +1,51 @@
-# Mathematics Course Resources
+# Mathematics — Teaching Resources
 
-Plain HTML and CSS; no JavaScript, dependencies, build step or account credentials. All URLs are relative, so the site also works as a project site or when opened locally.
+Website: https://cnhtpgl.github.io/teaching/
 
-## Preview
-Unzip the archive and open `index.html` in a browser. Course pages are linked in the navigation. No PDFs are included. Topics are illustrative and can be changed to match your actual syllabus.
+This site is generated automatically from the PDFs in `materials/`. It uses plain HTML and CSS, with no JavaScript or Python packages.
 
-## Publish on GitHub Pages
-1. Sign in at https://github.com/ and create a public repository named `YOUR-USERNAME.github.io` (replace YOUR-USERNAME with your actual GitHub username in lowercase). If that user site already exists, use a repository such as `teaching` instead.
-2. Upload the **contents** of this directory to the repository root, preserving the `assets`, `courses` and `materials` directories. Do not upload the ZIP as a single file. GitHub Desktop is convenient for preserving folders; the web interface also supports uploads. `.nojekyll` disables Jekyll processing; if your file manager hides it, create an empty file named `.nojekyll` in the repository using GitHub's web editor.
-3. Commit the files to `main`.
-4. In the repository, open Settings → Pages. Under Build and deployment, select Deploy from a branch, then main and / (root), then Save.
-5. When deployment completes, the Pages settings show the live URL (typically `https://YOUR-USERNAME.github.io/`, or `https://YOUR-USERNAME.github.io/teaching/` for the project repository).
+## One-time upgrade (existing repository)
 
-Official guide: https://docs.github.com/en/pages/quickstart
+1. Unzip the upgrade. In GitHub Desktop select the teaching repository, then Repository → Show in Finder.
+2. Copy `generate.py`, `courses.json`, `README.md`, `.gitignore`, and the `templates` folder into the repository root. Copy `assets/style.css` into the existing `assets` folder (replace the old stylesheet). Copy the `.github` folder into the repository root. In Finder use Command+Shift+. to reveal hidden files. If `.github` already exists, copy only `workflows/deploy.yml` into it, preserving other files. If `.gitignore` already exists, append the new rules instead of replacing it.
+3. Leave `materials` alone. Remove the old root `index.html` and the three old HTML files under `courses/` (they are obsolete; the generator recreates their published URLs). Do not remove PDFs or other unrelated files. The old Pages site may briefly be unavailable during the source switch.
+4. In https://github.com/cnhtpgl/teaching/settings/pages set Source to **GitHub Actions**. Do not select or create one of GitHub's suggested workflow templates; this package already contains one.
+5. In GitHub Desktop commit the changes (e.g. “Automate teaching website”) and Push origin.
+6. Check https://github.com/cnhtpgl/teaching/actions for the workflow named “Build and deploy teaching website”. If needed, open it and select Run workflow → main → Run workflow. Verify the live website and a PDF link after the run succeeds. If the workflow is absent, make sure `.github/workflows/deploy.yml` was copied and pushed.
 
-## Add a PDF
-Example: upload `15.3-revision.pdf` into `materials/ma261/`. Open `courses/ma261.html`, find section 15.3, remove its “No materials posted yet” paragraph, and add the following inside that section:
+## Add or remove materials
 
-```html
-<ul class="resources">
-  <li><a class="pdf" href="../materials/ma261/15.3-revision.pdf">Revision Sheet</a></li>
-</ul>
+Copy PDFs into the matching course folder using Finder. The title of a PDF link is its filename without `.pdf`. Folder names become headings. Direct PDFs in a course folder appear under General Materials; PDFs directly in a chapter folder appear immediately below that chapter heading. Subfolders become section headings. Empty folders and non-PDF files are ignored. Chapter and section numbers sort naturally; General headings go first and Assessment headings go last. Ordinary links open in the same tab (students can choose a new tab).
+
+Example (make these folders yourself; no sample PDF is included):
+
+```
+materials/
+  ma261/
+    General Materials/
+      Integration Techniques Review.pdf
+    Chapter 15 - Multiple Integrals/
+      15.1 - Double Integrals over Rectangles/
+        Lecture Notes.pdf
+        Revision Sheet.pdf
+      15.3 - Double Integrals in Polar Coordinates/
+        Lecture Notes.pdf
+        Revision Sheet.pdf
+    Assessment Preparation/
+      Final Exam Review.pdf
 ```
 
-Add more `<li>` entries for lecture notes, problems or solutions. Each empty section already has a commented-out example. File names are case-sensitive. Use simple filenames with hyphens and no spaces. Commit changes to publish updates. PDFs open in the current tab using the browser's PDF viewer where supported.
+Commit and push in GitHub Desktop. GitHub builds and deploys the new site automatically. To replace a PDF, use the same filename. To remove a resource, delete the PDF and commit/push. Public repository history may retain deleted files, so never commit confidential material.
 
-## Maintenance
-Edit `index.html` to change the homepage; `assets/style.css` controls all page styling. Each course page is a standalone HTML file. Duplicate a section block to add a topic. To add an entire course, duplicate a course page and add its links to the homepage and navigation on all pages.
+## Change design or add courses
 
-## Public access and storage
-GitHub Pages is public; a free Pages repository is public too. Never upload grades, unpublished exams, confidential solutions, or unauthorised textbook scans. Removing a link does not restrict access, and deleting a file does not necessarily remove earlier Git history. Use Moodle or restricted storage for private materials. Browser uploads are limited to 25 MiB per file; the published Pages site must be no larger than 1 GB. Use approved external storage for oversized PDFs if needed.
+- `assets/style.css`: typography, colours, spacing.
+- `templates/page.html`: shared page shell and footer.
+- `generate.py`: homepage text and page structure.
+- `courses.json`: course IDs and titles. To add a course, add an entry (unique lowercase ID) and create a matching folder under `materials/`. The homepage and course page are generated automatically.
+
+## Optional local preview
+
+With Python 3.8 or newer installed, open Terminal in the repository folder and run `python3 generate.py`. Double-click `_site/index.html` in Finder (show hidden files if needed). The generated `_site` is ignored by Git; do not commit or edit it. GitHub runs the generator for you, so local Python is not needed for routine uploads.
+
+Only generated HTML, CSS and discovered PDFs in the configured course folders are included in the deployed site. All files committed to the public repository itself remain public, including history. Do not commit private exams, student data or material you do not have permission to share.
