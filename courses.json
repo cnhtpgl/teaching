@@ -1,5 +1,8 @@
 [
   {"id": "precalculus", "title": "Precalculus"},
   {"id": "calculus1", "title": "Calculus I"},
-  {"id": "ma261", "title": "MA261 — Multivariable Calculus"}
+  {"id": "calculus2", "title": "Calculus II"},
+  {"id": "calculus3", "title": "Calculus III - Multivariable Calculus"},
+  {"id": "linearalgebra", "title": "Linear Algebra"}
+  
 ]
